@@ -6,7 +6,7 @@
 /*   By: olgarh <olgarh@student.1337.ma>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/21 22:21:23 by olgarh            #+#    #+#             */
-/*   Updated: 2026/11/23 18:30:03 by olgarh           ###   ########.fr       */
+/*   Updated: 2026/11/26 15:00:56 by olgarh           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,10 +19,7 @@ int	ft_print_string(char *s, int *count)
 	while (*s)
 	{
 		if (write(1, s, 1) == -1)
-		{
-			*count = -1;
-			return (*count);
-		}
+			return (*count = -1);
 		s++;
 		*count = *count + 1;
 	}
@@ -32,10 +29,7 @@ int	ft_print_string(char *s, int *count)
 int	ft_print_char(char s, int *count)
 {
 	if (write(1, &s, 1) == -1)
-	{
-		*count = -1;
-		return (*count);
-	}
+		return (*count = -1);
 	*count = *count + 1;
 	return (*count);
 }
@@ -49,26 +43,21 @@ int	ft_print_number(int nb, int *count)
 	if (nb < 0)
 	{
 		if (write(1, "-", 1) == -1)
-		{
-			*count = -1;
-			return (*count);
-		}
+			return (*count = -1);
 		n = -n;
 		*count = *count + 1;
 	}
 	if (n > 9)
-		ft_print_number(n / 10, count);
+		if (ft_print_number(n / 10, count) == -1)
+			return (*count);
 	mod = n % 10 + '0';
 	if (write(1, &mod, 1) == -1)
-	{
-		*count = -1;
-		return (*count);
-	}
+		return (*count = -1);
 	*count = *count + 1;
 	return (*count);
 }
 
-int	ft_print_by_base(unsigned long nb, const char c, int *count)
+int	ft_print_by_base(size_t nb, const char c, int *count)
 {
 	char			*base;
 	unsigned int	len;
@@ -81,33 +70,27 @@ int	ft_print_by_base(unsigned long nb, const char c, int *count)
 		base = "0123456789";
 	len = ft_strlen(base);
 	if (nb >= len)
-		ft_print_by_base(nb / len, c, count);
-	if (write(1, &base[(nb % len)], 1) == -1)
 	{
-		*count = -1;
-		return (*count);
+		if (ft_print_by_base(nb / len, c, count) == -1)
+			return (*count);
 	}
+	if (write(1, &base[(nb % len)], 1) == -1)
+		return (*count = -1);
 	*count = *count + 1;
 	return (*count);
 }
 
-int	ft_print_pointer(unsigned long nb, int *count)
+int	ft_print_pointer(size_t nb, int *count)
 {
 	if (!nb)
 	{
 		if (write(1, "(nil)", 5) == -1)
-		{
-			*count = -1;
-			return (*count);
-		}
+			return (*count = -1);
 		*count += 5;
 		return (*count);
 	}
 	if (write(1, "0x", 2) == -1)
-	{
-		*count = -1;
-		return (*count);
-	}
+		return (*count = -1);
 	*count += 2;
 	ft_print_by_base(nb, 'x', count);
 	return (*count);
